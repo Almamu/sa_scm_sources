@@ -819,7 +819,7 @@ IF hei2_para_progression < 12
 											   WAIT 0 
 											   ENDWHILE
 											   
-											   SET_FIXED_CAMERA_POSITION -781.9676 1163.64 28.421 0.0 0.0 0.0
+											   SET_FIXED_CAMERA_POSITION -781.9676 1163.6399 28.421 0.0 0.0 0.0
 											   POINT_CAMERA_AT_POINT -781.3640 1164.0773 29.0876 JUMP_CUT											   	
 
 											   LOAD_SCENE	-781.3640 1164.0773 29.0876												   
