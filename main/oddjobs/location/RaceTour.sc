@@ -5841,9 +5841,9 @@ checkpoints_x[4] = -1415.6857
 checkpoints_y[4] = -274.1765 
 checkpoints_z[4] = 1051.1486 
 
-checkpoints_x[5] = -1305.1780 
+checkpoints_x[5] = -1305.1776 
 checkpoints_y[5] = -143.5283
-checkpoints_z[5] = 1050.1250 
+checkpoints_z[5] = 1050.1254 
 
 checkpoints_x[6] = -1302.7737 
 checkpoints_y[6] = -268.6358 

@@ -1,0 +1,7 @@
+# what the compiler writes next to main.sc when it's run in place
+/main.scm
+/streamed/
+/*.txt
+/*.dat
+/*.mac
+/*.kwd
