@@ -276,6 +276,11 @@ IF flag_takeoff_hj = 1
 	REGISTER_FLOAT_STAT MAX_JUMP_DISTANCE	 jumpdistance_float_hj
 	jumpdistance_int_hj =# jumpdistance_float_hj
 	height_float_hj = height_float_hj - takeoff_z_float_hj
+	// the height test, here while height_float_hj is the jump's height: below, it's made its decimals, so a
+	// test after that never passed and the Quadruple Insane Stunt Bonus could not be had (found by SilentPatch)
+	IF height_float_hj > 4.0	   	//4 METERS HIGH
+		++ stunt_flags_hj
+	ENDIF
 	REGISTER_FLOAT_STAT MAX_JUMP_HEIGHT height_float_hj
 	height_int_hj =# height_float_hj
 	temp_float_hj =# jumpdistance_int_hj
@@ -288,10 +293,6 @@ IF flag_takeoff_hj = 1
 	height_decimals_int_hj =# temp_float_hj
 	REGISTER_inT_STAT MAX_JUMP_FLIPS counter_stunt_rolls_hj
 	REGISTER_inT_STAT MAX_JUMP_SPINS total_rotation_int
-ENDIF
-
-IF height_float_hj > 4.0	   	//4 METERS HIGH
-	++ stunt_flags_hj
 ENDIF
 
 IF jumpdistance_int_hj > 40    	//40 METERS LONG
