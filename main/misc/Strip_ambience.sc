@@ -383,6 +383,7 @@ STRIP_Cleanup:
    //--- Clear the sequences
    CLEAR_SEQUENCE_TASK iIdle_BarKeeper_Task
    CLEAR_SEQUENCE_TASK iServe_BarKeeper_Task
+   CLEAR_SEQUENCE_TASK iIdle_Bouncer_Task	// the third one: left open, each visit kept one of the 32 ambient sequence slots
 
    REMOVE_ANIMATION STRIP
    REMOVE_ANIMATION BAR
