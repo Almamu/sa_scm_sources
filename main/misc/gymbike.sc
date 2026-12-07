@@ -286,7 +286,7 @@ ENDIF
 
 							startexbike_flag = 1
 							playerexercising_flag = 1
-							gym_TIMERC = 0
+							TIMERB = 0	// the level menu's quit wait, from the press that got CJ on
 
 						ELSE
 							PRINT_NOW ( GYM1_1A ) 4000 1 //	You have worked out enough for today come back tommorow!
@@ -377,10 +377,9 @@ IF startexbike_flag = 1
 
 			WAIT 0
 
-			gym_TIMERC ++
 
 			IF IS_BUTTON_PRESSED PAD1 TRIANGLE  // Quit the bike entirely.
-            AND gym_TIMERC > 20
+            AND TIMERB > 800	// 20 frames at 25 fps: a frame count, a held RETURN quit at once at high frame rates
 				CLEAR_HELP
 				DELETE_MENU main_menu_bike
 				levelbar_bike = 0
