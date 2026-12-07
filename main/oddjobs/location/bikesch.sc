@@ -78,6 +78,7 @@ LVAR_INT bs_which_medal_displayed bs_which_score_displayed
 LVAR_INT bs_old_score 
 
 LVAR_INT bs_timer_diff bs_timer_end bs_timer_start
+LVAR_INT bs_cones_made	// how many cones bs_creating_cones made, for bs_deleting_cones; declared last so no other local moves
 
 // To be added to initial.sc
 
@@ -3144,10 +3145,11 @@ bs_mini_cleanup:////////////////////////////////////////////////////////////////
 RETURN/////////////////////////////////////////////////////////////////////////////////////
 
 bs_deleting_cones:////////////////////////////////////////////////////////////////////////////
-	trafficcone_counter = 0
-	WHILE trafficcone_counter < 46
-		DELETE_OBJECT trafficcones[trafficcone_counter]
-		trafficcone_counter ++
+	// only the cones bs_creating_cones made: the other handles of the 46 are stale ones of earlier lessons and missions,
+	// and deleting one whose slot the object pool had given to another object deleted that (the blackboard glitch)
+	WHILE bs_cones_made > 0
+		bs_cones_made --
+		DELETE_OBJECT trafficcones[bs_cones_made]
 	ENDWHILE
 	IF DOES_OBJECT_EXIST bs_ramp
 		DELETE_OBJECT bs_ramp
@@ -3189,6 +3191,7 @@ bs_creating_cones://////////////////////////////////////////////////////////////
 
 
 
+	bs_cones_made = trafficcone_counter
 	//placing cones for the 360
 	IF mission_selection = 1
 		cone_circle_radius = 6.0
