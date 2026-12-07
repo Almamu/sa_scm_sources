@@ -67,6 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
+| The weights (bench press and dumbbells) no longer rep faster at high frame rates: the drawn lift caught up half its gap to the power bar once a frame, and a rep waits for it. It now catches up in steps of 40 ms of game time, a 25 fps frame | `gymbench.sc`, `gymdumb.sc` | Measured by gtasa-pc-matching #4956 (gym1) (#5055) |
 
 ## History
 
