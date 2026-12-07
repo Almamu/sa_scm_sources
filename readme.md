@@ -67,6 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
+| Pool: the shot no longer weakens at high frame rates. The shot's power is how far the drawn cue lags behind the player's push, and the cue caught up a third of the gap once a frame, so at 140 fps a shot was 1/15 of a 25 fps one (uncapped, the balls hardly moved). The cue's follow and the shot's test now run in steps of 40 ms of game time, a 25 fps frame | `pool.sc` | Measured by gtasa-pc-matching #4956 (pool1) (#5055) |
 
 ## History
 
