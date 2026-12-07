@@ -67,6 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
+| Saving in Madd Dogg's mansion no longer loses the basketball: the save pickup and the place a save leaves the player were on the basketball court; they move beside it. New games only: a game already started keeps the old place in its saved globals | `initial.sc` | SilentPatch (MIT, by Silent) (#5055) |
 
 ## History
 

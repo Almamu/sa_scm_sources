@@ -712,14 +712,16 @@ save_playerH[0]	= 0.0
 remove_grove_pickup[0] = 0
 
 //MANSION ON THE HILLS********************************
-save_pickupX[1] = 1263.05  
-save_pickupY[1]	= -773.67  
-save_pickupZ[1]	= 1091.39
+// the save pickup and the place it leaves the player: moved from the basketball court (1263.05 -773.67 1091.39, the
+// player at 1263.76 -776.59 1090.89 facing 183.23), where a save lost the court's basketball (SilentPatch's place)
+save_pickupX[1] = 1291.8
+save_pickupY[1]	= -797.8284
+save_pickupZ[1]	= 1089.5
 
-save_playerX[1] = 1263.76  
-save_playerY[1] = -776.59  
-save_playerZ[1] = 1090.89 
-save_playerH[1]	= 183.23
+save_playerX[1] = 1286.8
+save_playerY[1] = -797.69
+save_playerZ[1] = 1089.1
+save_playerH[1]	= 90.0
  
 remove_grove_pickup[1] = 0	
 
