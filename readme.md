@@ -67,7 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
-| "Mountain Cloud Boys": CJ no longer freezes on arriving at the meeting. Arriving in a car takes his control away until he's out of it (`journey_audio_flag` 7, 8, then 11), but if Wu Zi's arrival line finished first, `wz1_scene_flag` 1 ended the block that gives control back. The arrival now also waits for `journey_audio_flag = 11` | `wuzi1.sc` | SilentPatch (MIT, by Silent) (#5055) |
+| "Sweet's Girl" no longer locks up in the phone-call scene at high frame rates: the scene moved its camera only while the dialogue's line index was exactly 3, then exactly 7 (`play_audio = 3`, `= 7`), and from about 55 fps the dialogue was already past them when the scene looked. Now `>= 3` and `>= 7` | `sweet5.sc` | SilentPatch (MIT, by Silent), whose run-time fix is the same two opcodes; measured by gtasa-pc-matching #4956 (#5055) |
 
 ## History
 
