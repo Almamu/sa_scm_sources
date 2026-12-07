@@ -1072,7 +1072,7 @@ LVAR_FLOAT time_scale_C6
 	ADD_BLIP_FOR_CHAR mafia_C6[2] mafia_blip_C6[2]
 	CHANGE_BLIP_DISPLAY mafia_blip_C6[2] BLIP_ONLY
 	SET_BLIP_ENTRY_EXIT mafia_blip_C6[2] 968.3954 2160.9651 1.0
-	GIVE_WEAPON_TO_CHAR mafia_C6[2] weapon_type_C6 0
+	GIVE_WEAPON_TO_CHAR mafia_C6[2] weapon_type_C6 1	// 1 round, not 0: a weapon with none is an empty slot to a pickup, which swaps it without asking
 	SET_CURRENT_CHAR_WEAPON mafia_C6[2] weapon_type_C6
 	mafia_status_C6[2] = 0
 
@@ -1100,7 +1100,7 @@ LVAR_FLOAT time_scale_C6
 	ADD_BLIP_FOR_CHAR mafia_C6[3] mafia_blip_C6[3]
 	CHANGE_BLIP_DISPLAY mafia_blip_C6[3] BLIP_ONLY
 	SET_BLIP_ENTRY_EXIT mafia_blip_C6[3] 968.3954 2160.9651 1.0
-	GIVE_WEAPON_TO_CHAR mafia_C6[3] WEAPONTYPE_BASEBALLBAT 0
+	GIVE_WEAPON_TO_CHAR mafia_C6[3] WEAPONTYPE_BASEBALLBAT 1	// 1 round, not 0: a weapon with none is an empty slot to a pickup, which swaps it without asking
 	SET_CURRENT_CHAR_WEAPON mafia_C6[3] WEAPONTYPE_BASEBALLBAT
 	SET_CHAR_ACCURACY mafia_C6[3] 35
 	mafia_status_C6[3] = 0

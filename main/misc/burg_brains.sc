@@ -345,7 +345,7 @@ AND burglary_terminate = 0
 								IF NOT HAS_MODEL_LOADED BAT
 									REQUEST_MODEL BAT
 								ELSE
-									GIVE_WEAPON_TO_CHAR	burglary_ped WEAPONTYPE_BASEBALLBAT 0 
+									GIVE_WEAPON_TO_CHAR	burglary_ped WEAPONTYPE_BASEBALLBAT 1	// 1 round, not 0: a weapon with none is an empty slot to a pickup, which swaps it without asking
 									SET_CURRENT_CHAR_WEAPON	burglary_ped WEAPONTYPE_BASEBALLBAT
 									SET_CHAR_SAY_CONTEXT_IMPORTANT burglary_ped	 CONTEXT_GLOBAL_ATTACK_PLAYER  TRUE		FALSE	FALSE burg_dummy_sample
 									GET_SCRIPT_TASK_STATUS burglary_ped	TASK_KILL_CHAR_ON_FOOT burglary_task_status

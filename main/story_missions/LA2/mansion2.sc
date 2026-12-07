@@ -1817,7 +1817,7 @@ Mansion2_Head_Towards_Carrier:
 			IF IS_CHAR_IN_CAR scplayer carSpeedboat
 				// Give the player the silenced pistol and the knife
 				GIVE_WEAPON_TO_CHAR scplayer WEAPONTYPE_PISTOL_SILENCED 30
-				GIVE_WEAPON_TO_CHAR scplayer WEAPONTYPE_KNIFE 0
+				GIVE_WEAPON_TO_CHAR scplayer WEAPONTYPE_KNIFE 1	// 1 round, not 0: a weapon with none is an empty slot to a pickup, which swaps it without asking
 				SET_CURRENT_CHAR_WEAPON scplayer WEAPONTYPE_PISTOL_SILENCED
 
 				// Prepare and Play the 'Goto Carrier' Toreno speech

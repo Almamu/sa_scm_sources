@@ -2416,7 +2416,7 @@ GF_Date_State11:
 		IF TIMERB >= 3966
 			GET_CURRENT_CHAR_WEAPON scplayer iTemp
 			REMOVE_WEAPON_FROM_CHAR scplayer iTemp
-			GIVE_WEAPON_TO_CHAR iGF_ped iTemp 0
+			GIVE_WEAPON_TO_CHAR iGF_ped iTemp 1	// 1 round, not 0: a weapon with none is an empty slot to a pickup, which swaps it without asking
 			iGFSayContext = CONTEXT_GLOBAL_GFRIEND_GIFT_LIKE
 			iSubStateStatus = 4   	
 		ENDIF

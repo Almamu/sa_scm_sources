@@ -2640,7 +2640,7 @@ IF hei3_progress_flag = 6
 					CLEAR_AREA 1936.1964 2734.0112  9.8203 2.0 TRUE
 					CREATE_CHAR PEDTYPE_MISSION2 CWMYHB1 1999.7885 2733.6919  9.8203 hei3_client_ped
 					SET_CHAR_HEADING hei3_client_ped 354.8084
-					GIVE_WEAPON_TO_CHAR hei3_client_ped WEAPONTYPE_DILDO1 0
+					GIVE_WEAPON_TO_CHAR hei3_client_ped WEAPONTYPE_DILDO1 1	// 1 round, not 0: a weapon with none is an empty slot to a pickup, which swaps it without asking
 					SET_CURRENT_CHAR_WEAPON hei3_client_ped   WEAPONTYPE_DILDO1												      
 			  
 					//2037.3632 2721.7859 10.2989 181.4607 // door to house
