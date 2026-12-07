@@ -189,6 +189,7 @@ IF f1_scripted_cut = 0
 			REQUEST_MODEL WMYMECH
 			LOAD_ALL_MODELS_NOW
 			LVAR_INT f1_secretary
+			LVAR_INT f1_cones_made	// how many cones creating_cones made, for deleting_cones; declared last so no other local moves
 			CLEAR_AREA -2033.2 -116.5 1034.2 30.0 TRUE 
 			CREATE_CHAR PEDTYPE_MISSION1 WMYMECH -2033.2 -116.5 1034.2 f1_secretary 
 			SHUT_CHAR_UP_FOR_SCRIPTED_SPEECH f1_secretary TRUE 
@@ -5231,11 +5232,12 @@ RETURN//////////////////////////////////////////////////////////////////////////
 
 deleting_cones:////////////////////////////////////////////////////////////////////////////
 	CLEAR_PRINTS
-	trafficcone_counter = 0
-	WHILE trafficcone_counter < 46
+	// only the cones creating_cones made: the other handles of the 46 are stale ones of earlier lessons and missions,
+	// and deleting one whose slot the object pool had given to another object deleted that (the blackboard glitch)
+	WHILE f1_cones_made > 0
+		f1_cones_made --
 		CLEAR_PRINTS
-		DELETE_OBJECT trafficcones[trafficcone_counter]
-		trafficcone_counter ++
+		DELETE_OBJECT trafficcones[f1_cones_made]
 	ENDWHILE
 RETURN/////////////////////////////////////////////////////////////////////////////////////
 
@@ -5290,6 +5292,7 @@ creating_cones://///////////////////////////////////////////////////////////////
 		ENDWHILE
 	ENDIF
 
+	f1_cones_made = trafficcone_counter
 	//placing cones for the 360
 	IF mission_selection = 1
 		cone_circle_radius = 6.0
