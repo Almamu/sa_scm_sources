@@ -67,7 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
-| **Behaviour change by request**, not a bug fix: the lowrider and dance minigames' timing windows are wider (Perfect +-35 to +-45 ms; lowrider Good 50 to 65 and Alright 100 to 125; dance Good 60 to 77 and Alright 110 to 127), with the game re-centring them on the beat under GTA_FIXES | `lowrider_game.sc`, `initial2.sc` (Dance.sc's bounds) | the user's ruling on gtasa-pc-matching #4956 ("re-centre and widen slightly"), measured there |
+| "Sweet's Girl" no longer locks up in the phone-call scene at high frame rates: the scene moved its camera only while the dialogue's line index was exactly 3, then exactly 7 (`play_audio = 3`, `= 7`), and from about 55 fps the dialogue was already past them when the scene looked. Now `>= 3` and `>= 7` | `sweet5.sc` | SilentPatch (MIT, by Silent), whose run-time fix is the same two opcodes; measured by gtasa-pc-matching #4956 (#5055) |
 
 ## History
 
