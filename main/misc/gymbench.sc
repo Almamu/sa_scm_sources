@@ -65,6 +65,7 @@ LVAR_INT bpressfirsttime_flag
 //// bench press specific flags
 LVAR_INT flag
 LVAR_INT bpress_lagym
+LVAR_FLOAT gym_lift_step_time	// the drawn lift's catch-up: time steps since its last step
 
 VAR_INT bench_audio bench_playing play_bench_once bench_sfx	bench_show_stat
 
@@ -1044,14 +1045,23 @@ AND NOT IS_CHAR_DEAD scplayer
 		IF animstate_flag > 0
 		AND NOT IS_CHAR_DEAD scplayer 		
 			//gets diff between what bars are at and what animation is at
-			diffgym = bar_animvalue - animvalue
-			diffgym /= 2.0
+			// the drawn lift (animvalue) catches up half its gap to the bar in steps of 40 ms of game time, as one frame
+			// of PC's 25 fps: run once a frame, it caught up sooner at high frame rates and the reps went faster
+			gym_lift_step_time +=@ 1.0
+			IF gym_lift_step_time >= 1.9	// a frame of 25 fps (2.0) with its time step's jitter: each one makes a step
+				gym_lift_step_time -= 2.0
+				IF gym_lift_step_time > 2.0
+					gym_lift_step_time = 2.0
+				ENDIF
+				diffgym = bar_animvalue - animvalue
+				diffgym /= 2.0
 
-			IF diffgym < 0.05
-			AND diffgym > -0.05
-				animvalue = bar_animvalue
-			ELSE
-				animvalue += diffgym
+				IF diffgym < 0.05
+				AND diffgym > -0.05
+					animvalue = bar_animvalue
+				ELSE
+					animvalue += diffgym
+				ENDIF
 			ENDIF
 				
 			IF animstate_flag = 4
