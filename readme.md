@@ -67,6 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
+| The Quadruple Insane Stunt Bonus can be had: the jump's height was tested (`height_float_hj > 4.0`) after `height_float_hj` had been made its decimals for the stats line, so the height never counted and a jump was at most a Triple. The test now comes first, while it is the height | `hj.sc` | SilentPatch (MIT, by Silent) (#5055) |
 
 ## History
 
