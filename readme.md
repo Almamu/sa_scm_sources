@@ -67,7 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
-| The driving and bike schools no longer delete random objects of the map (the "blackboard glitch"): their cone cleanup deleted all 46 handles of the shared `trafficcones` array, most of them stale ones of earlier lessons, so a stale handle whose pool slot had been given to another object deleted that. They now delete only the cones the lesson made | `farlie1.sc`, `bikesch.sc` | SilentPatch (MIT, by Silent; contributed by Wesser) (#5055) |
+| "Sweet's Girl" no longer locks up in the phone-call scene at high frame rates: the scene moved its camera only while the dialogue's line index was exactly 3, then exactly 7 (`play_audio = 3`, `= 7`), and from about 55 fps the dialogue was already past them when the scene looked. Now `>= 3` and `>= 7` | `sweet5.sc` | SilentPatch (MIT, by Silent), whose run-time fix is the same two opcodes; measured by gtasa-pc-matching #4956 (#5055) |
 
 ## History
 
