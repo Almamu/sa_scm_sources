@@ -734,8 +734,11 @@ wz1_scene1:
 			ENDIF
 
 			IF play_wuzi_arrive_message = 2
+				// and CJ out of the car with control back (journey_audio_flag 11): wz1_scene_flag 1 ends this block, journey
+				// stages 7-8 with it, and it's those that give control back, so arriving with the line said first froze CJ
 				IF audio_flag = 1
 				AND play_audio = 0
+				AND journey_audio_flag = 11
 					PRINT WZ1_B4 5000 1
 					wz1_scene_flag = 1
 					play_wuzi_arrive_message = 3					
