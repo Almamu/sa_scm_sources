@@ -62,12 +62,13 @@ What the base changes from UndefinifiedGrove's `pc_1.00` to get there:
 
 ## The fixes
 
-One commit each, on `master` after the base. Each fix's commit message says what it fixes and where it was found.
+One squash-merged pull request each, on `master` after the base (`pc_1.00` is UndefinifiedGrove's source; the first
+commit after it is the base together with the first fix, and the base alone is tagged `v1.0-base`). The list of fixes
+is the commit log, `git log --reverse --oneline pc_1.00..master`: each commit says what it fixes, where, and where it
+was found. gtasa-pc-matching's release notes list them under "Script fixes", and its wiki's Fixes page describes each
+one under "Script fixes (main.scm and script.img)".
 
-| Fix | Where | From |
-|---|---|---|
-| The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
-| The gym machines' level menu no longer quits as soon as it opens at high frame rates: RETURN quit it once 20 frames had passed since CJ got on, so a press held longer than 20 frames (67 ms at 300 fps) got him straight off again. Now 800 ms (`TIMERB`), 20 frames at 25 fps | `gymbench.sc`, `gymbike.sc`, `gymdumb.sc`, `gymtread.sc` | Measured by gtasa-pc-matching #4956 (gym1) (#5055) |
+Pull requests don't add a line to this readme, so that they don't conflict with each other.
 
 ## History
 
