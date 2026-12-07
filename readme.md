@@ -67,7 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
-| The gym machines delete their level menu when CJ dies on them: the menu loop ended on `IS_CHAR_DEAD` without `DELETE_MENU`, so the menu stayed on screen and kept one of the menu system's two slots until a load | `gymbench.sc`, `gymbike.sc`, `gymdumb.sc`, `gymtread.sc` | Found by gtasa-pc-matching #5338's work (hairB) (#5055) |
+| "Sweet's Girl" no longer locks up in the phone-call scene at high frame rates: the scene moved its camera only while the dialogue's line index was exactly 3, then exactly 7 (`play_audio = 3`, `= 7`), and from about 55 fps the dialogue was already past them when the scene looked. Now `>= 3` and `>= 7` | `sweet5.sc` | SilentPatch (MIT, by Silent), whose run-time fix is the same two opcodes; measured by gtasa-pc-matching #4956 (#5055) |
 
 ## History
 
