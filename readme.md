@@ -67,7 +67,7 @@ One commit each, on `master` after the base. Each fix's commit message says what
 | Fix | Where | From |
 |---|---|---|
 | The seagulls of "Ice Cold Killa" start out at the mission's pier in San Fierro, not in Las Venturas: `CREATE_BIRDS`'s first X lost its minus sign (2682.4202 for -2682.4202) | `syn4.sc` | SilentPatch's mission script fixes (gtasa-pc-matching #5055) |
-| The gym's daily limit ("You have worked out enough for today") ends the next day, always: it compared the date (day after OR month after the limit's), and as the clock never reaches a month's 31st, a limit hit on 30 December blocked the machines for good (and one on 5 December blocked 1-5 January). It now compares the days passed (`GET_INT_STAT DAYS_PASSED`) | `gymbench.sc`, `gymbike.sc`, `gymdumb.sc`, `gymtread.sc` | SilentPatch (MIT, by Silent) (#5055) |
+| "Sweet's Girl" no longer locks up in the phone-call scene at high frame rates: the scene moved its camera only while the dialogue's line index was exactly 3, then exactly 7 (`play_audio = 3`, `= 7`), and from about 55 fps the dialogue was already past them when the scene looked. Now `>= 3` and `>= 7` | `sweet5.sc` | SilentPatch (MIT, by Silent), whose run-time fix is the same two opcodes; measured by gtasa-pc-matching #4956 (#5055) |
 
 ## History
 
