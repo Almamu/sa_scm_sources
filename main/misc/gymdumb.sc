@@ -395,6 +395,9 @@ IF startdumbell_flag = 1
 		   	ENDIF 
 
 		ENDWHILE
+		// the loop ends by itself only when CJ dies: the menu is deleted here too, or it stayed on screen and kept one of
+		// CMenuSystem's two slots until a load (a third menu then wrote past them)
+		DELETE_MENU main_menu_bell
 
 		bell_out_of_loop:
 
