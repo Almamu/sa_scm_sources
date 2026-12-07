@@ -2070,11 +2070,21 @@ pl_stage_7:
 			
 			// Play the shot when they release the button.
 
+			// The drawn cue follows the player's (current_anim_time after requested_anim_time) and the shot's power is how
+			// far it lags, so both go in steps of 40 ms of game time, as one frame of PC's 25 fps: run once a frame, the
+			// lag was a frame's worth, and at high frame rates the shot was a fraction of the mouse's push (1/5 at 140 fps)
 			IF shot_played = 0
-				IF requested_anim_time > 0.25 
-					GOSUB pool_apply_shot
-				ELSE
-					GOSUB pool_update_animation_buffer
+				pool_cue_step_time +=@ 1.0
+				IF pool_cue_step_time >= 1.9	// a frame of 25 fps (2.0) with its time step's jitter: each one makes a step
+					pool_cue_step_time -= 2.0
+					IF pool_cue_step_time > 2.0
+						pool_cue_step_time = 2.0
+					ENDIF
+					IF requested_anim_time > 0.25 
+						GOSUB pool_apply_shot
+					ELSE
+						GOSUB pool_update_animation_buffer
+					ENDIF
 				ENDIF
 			ENDIF
 
@@ -2389,6 +2399,7 @@ pool_init_shooting:
 	current_anim_time = 0.0
 	stance_anim_speed = 0.0
 	requested_anim_time = 0.0
+	pool_cue_step_time = 2.0	// the first frame makes a step
 	TIMERA = 0
 	TIMERB = 0
 	
@@ -7025,6 +7036,7 @@ RETURN
 
 
 LVAR_FLOAT ball_turn_mass
+LVAR_FLOAT pool_cue_step_time	// the drawn cue's 40 ms steps (the player's shot, above); declared last so no other local moves
 edit_pool_turn_mass:
 
 	IF IS_PS2_KEYBOARD_KEY_JUST_PRESSED PS2_KEY_DOWN
