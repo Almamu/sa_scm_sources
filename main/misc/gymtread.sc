@@ -202,10 +202,12 @@ AND NOT IS_CHAR_DEAD scplayer
 					IF flag_player_on_mission = 0
 					OR gym_is_running = 1
 
-						GET_CURRENT_DATE gym_day gym_month
+						// the day's limit by the days passed (stat DAYS_PASSED): by the date (day > the last one's OR month > the last
+						// one's), a workout on December's last day (the 30th: the clock never reaches a month's 31st) blocked the machines
+						// for good, and one on 5 December blocked 1-5 January
+						GET_INT_STAT DAYS_PASSED gym_day
 
 						IF gym_day > gym_final_day
-						OR gym_month > gym_final_month
 
 							starttreadmill_flag = 1
 							playerexercising_flag = 1
@@ -833,7 +835,7 @@ AND NOT IS_CHAR_DEAD scplayer
 				ENDIF
 					
 				IF gym_day_fitness > 200.0
-					GET_CURRENT_DATE gym_final_day gym_final_month
+					GET_INT_STAT DAYS_PASSED gym_final_day
 					PRINT_NOW ( GYM1_1B ) 4000 1 // You have reached your limit for today come back tommorow!
 				ENDIF
 
