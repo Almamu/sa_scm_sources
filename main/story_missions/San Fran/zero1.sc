@@ -155,6 +155,7 @@ LVAR_INT fire_transmittor[4]
 // sequences
 
 LVAR_INT seq_zero_success_cut_zero1
+LVAR_INT heavy_weapon_zero1 heavy_ammo_zero1 heavy_model_zero1	// the player's heavy weapon, given back after; declared last so no other local moves
 
 
 
@@ -388,6 +389,10 @@ mission_start_zero1:
 	TIMERA = 0
 
 	index_zero1 = 0
+
+	// the turret's minigun (ATTACH_CHAR_TO_OBJECT) takes the heavy weapon slot, and the player's own weapon there is
+	// lost with it: kept here and given back in mission_cleanup_zero1
+	GET_CHAR_WEAPON_IN_SLOT scplayer 8 heavy_weapon_zero1 heavy_ammo_zero1 heavy_model_zero1
 
 	//SWITCH_ROADS_OFF -2471.72 -89.28 26.25 -2037.99 386.94 98.0	
 
@@ -3197,6 +3202,16 @@ mission_cleanup_zero1:
 
 
   	DETACH_CHAR_FROM_CAR scplayer
+
+	// the player's heavy weapon back (see mission_start_zero1), its model loaded first, unless he was wasted or busted;
+	// after the turret's DETACH_CHAR_FROM_CAR, which empties the slot the attached minigun had
+	IF NOT HAS_DEATHARREST_BEEN_EXECUTED
+	AND NOT heavy_weapon_zero1 = WEAPONTYPE_UNARMED
+		REQUEST_MODEL heavy_model_zero1
+		LOAD_ALL_MODELS_NOW
+		GIVE_WEAPON_TO_CHAR scplayer heavy_weapon_zero1 heavy_ammo_zero1
+		MARK_MODEL_AS_NO_LONGER_NEEDED heavy_model_zero1
+	ENDIF
 	RELEASE_WEATHER
 
 	SET_FADING_COLOUR 0 0 0
