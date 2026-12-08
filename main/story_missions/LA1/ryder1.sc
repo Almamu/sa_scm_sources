@@ -2493,7 +2493,18 @@ IF ryd1_owner_awake_flag = 0
 				ryd1_noise_total += ryd1_noise_float
 			ENDIF
 			
-			ryd1_noise_total *= 0.99									
+			// The meter decays in steps of 40 ms of game time, as one frame of PC's 25 fps: decayed once a frame, it
+			// emptied faster the higher the frame rate (0.99 a frame is 22% a second at 25 fps and 76% at 140), so the
+			// same noise that filled it to 72 at 25 fps got it to 38 at 60 fps, 17 at 140 and hardly at all uncapped.
+			// The noise itself stays added once a frame: each sound is an event the script hears in one frame only
+			ryd1_noise_step_time +=@ 1.0
+			IF ryd1_noise_step_time >= 1.9	// a frame of 25 fps (2.0) with its time step's jitter: each one makes a step
+				ryd1_noise_step_time -= 2.0
+				IF ryd1_noise_step_time > 2.0
+					ryd1_noise_step_time = 2.0
+				ENDIF
+				ryd1_noise_total *= 0.99									
+			ENDIF
 			ryd1_noise_bar =# ryd1_noise_total
 				
 			IF ryd1_noise_bar >= 100
@@ -6058,6 +6069,8 @@ RETURN
 		MISSION_HAS_FINISHED
 
 		RETURN
+LVAR_FLOAT ryd1_noise_step_time	// the noise meter's 40 ms steps (above); declared last so no other local moves
+
 }
 
 
