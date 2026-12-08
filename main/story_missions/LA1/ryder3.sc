@@ -2075,21 +2075,31 @@ WHILE NOT IS_CHAR_DEAD scplayer
 
 			IF NOT collected_guns = 10
 
+				// The throw's power builds in steps of 40 ms of game time, as one frame of PC's 25 fps: built once a frame, it
+				// was full after 0.8 s at 25 fps and 0.14 s at 140, so at high frame rates every throw went at full power
 				IF IS_BUTTON_PRESSED PAD1 CIRCLE
 				OR IS_BUTTON_PRESSED PAD1 LEFTSHOULDER1
-					throw_power_bar += power_bar_increment
-					IF throw_power_bar > 100
-						throw_power_bar = 100
-						//power_bar_increment = -5
-					ENDIF
-					IF throw_power_bar < 0
-						throw_power_bar = 0
-						power_bar_increment = 50
+					r3_throw_step_time +=@ 1.0
+					IF r3_throw_step_time >= 1.9	// a frame of 25 fps (2.0) with its time step's jitter: each one makes a step
+						r3_throw_step_time -= 2.0
+						IF r3_throw_step_time > 2.0
+							r3_throw_step_time = 2.0
+						ENDIF
+						throw_power_bar += power_bar_increment
+						IF throw_power_bar > 100
+							throw_power_bar = 100
+							//power_bar_increment = -5
+						ENDIF
+						IF throw_power_bar < 0
+							throw_power_bar = 0
+							power_bar_increment = 50
+						ENDIF
 					ENDIF
 					LVAR_INT pad1_circle_pressed
 					++ pad1_circle_pressed
 					
 				ELSE
+					r3_throw_step_time = 2.0	// so a press's first frame makes a step
 				   	IF pad1_circle_pressed > 0
 					
 					IF throw_power_bar > 20
@@ -3827,6 +3837,8 @@ r3_play_sample:
 	ENDIF
 	
 RETURN
+
+LVAR_FLOAT r3_throw_step_time	// the throw power's 40 ms steps (above); declared last so no other local moves
 
 }
 
