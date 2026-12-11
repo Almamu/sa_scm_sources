@@ -161,6 +161,19 @@ mission_loop_POOL2:
 	help_timer += time_diff
 	shot_timer += time_diff
 
+	// The balls' and the cue ball spin's decays (pl_global_functions) and the strike's animation speed going back to
+	// normal (pool_update_shoot_animations) are made once a step of 40 ms of game time, one frame of PC's 25 fps, as
+	// the drawn cue is (pool_cue_step_time): made once a frame, they went faster the higher the frame rate
+	pool_decay_step = 0
+	pool_decay_step_time +=@ 1.0
+	IF pool_decay_step_time >= 1.9	// a frame of 25 fps (2.0) with its time step's jitter: each one makes a step
+		pool_decay_step_time -= 2.0
+		IF pool_decay_step_time > 2.0
+			pool_decay_step_time = 2.0
+		ENDIF
+		pool_decay_step = 1
+	ENDIF
+
 	GOSUB pool2_debug
 	
 	pool_switch_start:
@@ -2327,12 +2340,14 @@ pool_update_shoot_animations:
 			GET_SCRIPT_TASK_STATUS current_char PERFORM_SEQUENCE_TASK temp_int
 			IF NOT temp_int = FINISHED_TASK
 			AND TIMERA < 5000
-				// interpolate speed back to 1.0
-				temp_float = 1.0 - stance_anim_speed
-				temp_float /= 20.0
-				stance_anim_speed += temp_float	
-				IF stance_anim_speed < 0.8
-					stance_anim_speed += 0.01	
+				// interpolate speed back to 1.0 (a step of 40 ms at a time, as at 25 fps)
+				IF pool_decay_step = 1
+					temp_float = 1.0 - stance_anim_speed
+					temp_float /= 20.0
+					stance_anim_speed += temp_float	
+					IF stance_anim_speed < 0.8
+						stance_anim_speed += 0.01	
+					ENDIF
 				ENDIF
 				IF stance_anim_speed < 1.2
 				AND stance_anim_speed > 0.8
@@ -3448,11 +3463,15 @@ pl_global_functions:
 
 							ELSE
 								
-								GET_OBJECT_VELOCITY p_ball[temp_int] x y z
-							x *= 0.9
-							y *= 0.9
-							z *= 0.9
-								SET_OBJECT_VELOCITY p_ball[temp_int] x y z
+								// a slow ball's speed is taken down by 0.9 a step (40 ms): 0.9 a frame stopped it
+								// 5.6 times as fast at 140 fps, and at once uncapped
+								IF pool_decay_step = 1
+									GET_OBJECT_VELOCITY p_ball[temp_int] x y z
+									x *= 0.9
+									y *= 0.9
+									z *= 0.9
+									SET_OBJECT_VELOCITY p_ball[temp_int] x y z
+								ENDIF
 
 								ball_is_stationary[temp_int] = 0
 
@@ -3483,8 +3502,12 @@ pl_global_functions:
 	ENDIF
 	
 	// decrease pool ball spin
-	cue_ball_spin_x *= 0.98
-	cue_ball_spin_y *= 0.98
+	// a step (40 ms) at a time: 0.98 a frame takes 40% of it a second at 25 fps but 94% at 140 fps, so the english
+	// added when the cue ball first touches a ball was a fraction of 25 fps's at high frame rates, and none uncapped
+	IF pool_decay_step = 1
+		cue_ball_spin_x *= 0.98
+		cue_ball_spin_y *= 0.98
+	ENDIF
 	
 
 	// any potted balls - delete		
@@ -7050,6 +7073,8 @@ RETURN
 
 LVAR_FLOAT ball_turn_mass
 LVAR_FLOAT pool_cue_step_time	// the drawn cue's 40 ms steps (the player's shot, above); declared last so no other local moves
+LVAR_FLOAT pool_decay_step_time	// the decays' 40 ms steps (mission_loop_POOL2); declared last so no other local moves
+LVAR_INT pool_decay_step
 edit_pool_turn_mass:
 
 	IF IS_PS2_KEYBOARD_KEY_JUST_PRESSED PS2_KEY_DOWN
