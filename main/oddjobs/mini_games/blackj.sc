@@ -1179,8 +1179,18 @@ bj_m_stage_1:
 
 				IF IS_BUTTON_PRESSED PAD1 SQUARE
 					
+					// Held: 1.0 made a step every pass of this loop (every frame) once the button had been held for
+					// 500 ms, so the bet ran up faster the higher the frame rate: 25 steps a second at 25 fps, 30 at
+					// 30, 140 at 140 and thousands uncapped. A step now waits for the next 40 ms of TIMERA, one frame
+					// of 1.0's 25 fps, so it's 25 a second at every frame rate and the same steps as before at 25 fps.
+					// The flag's 3 is the held button waiting for that; up to 40 ms left over is kept for the next step
+					IF square_is_pressed = 3
+					AND TIMERA > 539
+						square_is_pressed = 2
+					ENDIF
 					IF NOT square_is_pressed = 1 
 					AND NOT square_is_pressed = -1
+					AND NOT square_is_pressed = 3
 						// sort out betting step
 						IF bj_bet1 >= 10000
 							bj_bet_step = 1000
@@ -1224,14 +1234,18 @@ bj_m_stage_1:
 					
 						square_is_pressed++
 						IF square_is_pressed > 1
-							square_is_pressed = 2
+							square_is_pressed = 3
+							TIMERA -= 40
+							IF TIMERA > 540
+								TIMERA = 540
+							ENDIF
 						ELSE
 							TIMERA = 0	
 						ENDIF
 					ELSE
 						IF square_is_pressed = 1
 							IF TIMERA > 500
-								square_is_pressed = 2	
+								square_is_pressed = 3
 							ENDIF 
 						ENDIF
 					ENDIF
@@ -1247,7 +1261,13 @@ bj_m_stage_1:
 					
 					IF IS_BUTTON_PRESSED PAD1 CIRCLE
 
+						// Held: 1.0 made a step every pass of this loop (every frame) from the press, since this button's
+						// flag is cleared every pass (by the reset above), so the bet ran up faster the higher the
+						// frame rate: 25 steps a second at 25 fps, thousands uncapped. A step now waits for 40 ms of TIMERA
+						// since the one before, one frame of 1.0's 25 fps, so it's 25 a second at every frame rate and the
+						// same steps as before at 25 fps; up to 40 ms left over is kept for the next step
 						IF NOT circle_is_pressed = 1
+						AND TIMERA > 39
 							// sort out betting step
 							IF bj_bet1 > 10000
 								bj_bet_step = -1000
@@ -1286,7 +1306,10 @@ bj_m_stage_1:
 							IF circle_is_pressed > 1
 								circle_is_pressed = 2
 							ELSE
-								TIMERA = 0
+								TIMERA -= 40
+								IF TIMERA > 40
+									TIMERA = 40
+								ENDIF
 							ENDIF
 						ELSE
 							IF TIMERA > 500
@@ -1294,6 +1317,8 @@ bj_m_stage_1:
 							ENDIF
 						ENDIF
 					ELSE
+						// neither button held: a press makes its step at once (the held button's 40 ms of TIMERA)
+						TIMERA = 40
 						IF NOT circle_is_pressed = 0
 							circle_is_pressed = 0
 						ENDIF
