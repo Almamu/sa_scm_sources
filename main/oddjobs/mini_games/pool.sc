@@ -2190,12 +2190,20 @@ pl_stage_7:
 		ENDIF
 
 		// play shot if current anim time goes above 0.25
+		// The CPU's drawn cue follows requested_anim_time in the same 40 ms steps as the player's (above): run once a
+		// frame, its back-swing (0.2 to 0.0, three or four frames at 25 fps) was over in one frame at high frame rates
 		IF shot_played = 0
 			IF requested_anim_time > 0.25
 				GOSUB pool_apply_shot
 			ELSE
-
-				GOSUB pool_update_animation_buffer
+				pool_cue_step_time +=@ 1.0
+				IF pool_cue_step_time >= 1.9	// a frame of 25 fps (2.0) with its time step's jitter: each one makes a step
+					pool_cue_step_time -= 2.0
+					IF pool_cue_step_time > 2.0
+						pool_cue_step_time = 2.0
+					ENDIF
+					GOSUB pool_update_animation_buffer
+				ENDIF
 			ENDIF
 		ENDIF
 
