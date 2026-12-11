@@ -1470,22 +1470,24 @@ pl_stage_4:
 		 		rstk_x_f /= 128.0
 		 		rstk_y_f /= -128.0
 
-				rstk_x_f *= 0.01
-		 		rstk_y_f *= 0.01
+				// The stick moves the ball by its time step, as much as one frame of PC's 25 fps did in 40 ms (0.01 a
+				// frame there): moved 0.01 every frame, it went 5.6 times as fast at 140 fps and flew uncapped
+				rstk_x_f *= 0.005
+		 		rstk_y_f *= 0.005
 				
 				GOSUB pl_update_camera_vector
 				
 				cam_nvec_x *= rstk_y_f
 				cam_nvec_y *= rstk_y_f
 
-		 		x += cam_nvec_x
-		 		y += cam_nvec_y
+		 		x +=@ cam_nvec_x
+		 		y +=@ cam_nvec_y
 
 				cam_rvec_x *= rstk_x_f
 				cam_rvec_y *= rstk_x_f
 
-				x += cam_rvec_x
-		 		y += cam_rvec_y
+				x +=@ cam_rvec_x
+		 		y +=@ cam_rvec_y
 								
 				
 				// check new position is safe
@@ -1773,8 +1775,11 @@ pl_stage_5:
 			// adjust cue balls heading
 			temp_float =# LStickX
 			temp_float /= 128.0
-			temp_float *= 1.0
-			heading += temp_float
+			// The stick (or the movement keys) turns the aim by its time step, as much as one frame of PC's 25 fps did
+			// in 40 ms (a degree a frame there at full tilt, 25 a second): a degree every frame turned it 140 a second
+			// at 140 fps and a full turn in well under a second uncapped. The mouse's turn, by its movement, is as it was
+			temp_float *= 0.5
+			heading +=@ temp_float
 			mouse_move_x *= -0.4
 			heading += mouse_move_x
 			SET_OBJECT_ROTATION p_ball[0] 0.0 0.0 0.0
@@ -6260,8 +6265,16 @@ draw_ball_and_nib:
 		y =# LStickY
 		x /= 128.0
 		y /= 128.0
-		x *= 5.0
-		y *= 5.0
+		// The stick moves the cue tip by its time step, as much as one frame of PC's 25 fps did in 40 ms (5 a frame
+		// there): 5 every frame took it from the middle to the edge in one or two frames at high frame rates
+		x *= 2.5
+		y *= 2.5
+		temp_float3 = 0.0
+		temp_float3 +=@ x
+		x = temp_float3
+		temp_float3 = 0.0
+		temp_float3 +=@ y
+		y = temp_float3
 
 		temp_float = nib_sprite_x + x												   
 		temp_float3 = ball_sprite_width / 2.0										   
