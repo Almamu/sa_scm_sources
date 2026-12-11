@@ -1085,9 +1085,19 @@ WHILE i < 151
 							VAR_INT placed_chips[151]
 							CREATE_OBJECT_NO_OFFSET coloured_chips x y z placed_chips[i]
 						endif
-						pad1_square_pressed = game_timer + square_press_timer //time_amount
+						// Held: 1.0 put the next chip 80 ms after this frame, so it came on the first frame past that:
+						// every 3rd frame at 1.0's 25 fps (120 ms, 8 chips a second), every 100 ms at 30 fps and every
+						// 81 ms uncapped (12 a second). The next chip now comes 120 ms after the one before was due, 1.0's
+						// 25 fps spacing at every frame rate (the same frames at 25 fps); one more than 120 ms late comes
+						// on the next frame, not in a burst
 						if square_press_timer = 500
-							square_press_timer = 80
+							pad1_square_pressed = game_timer + 500 //time_amount
+							square_press_timer = 120
+						else
+							pad1_square_pressed += 120
+							if pad1_square_pressed < game_timer
+								pad1_square_pressed = game_timer
+							endif
 						endif
 					else
 						if temp_int_roulette <= temp_integer_4
@@ -1143,9 +1153,15 @@ WHILE i < 151
 								ENDIF
 							endif
 						ENDIF
-						pad1_CIRCLE_pressed = game_timer + circle_press_timer
+						// Held: 120 ms from the one before was due, as the chips above
 						if circle_press_timer = 500
-							circle_press_timer = 80
+							pad1_CIRCLE_pressed = game_timer + 500
+							circle_press_timer = 120
+						else
+							pad1_CIRCLE_pressed += 120
+							if pad1_CIRCLE_pressed < game_timer
+								pad1_CIRCLE_pressed = game_timer
+							endif
 						endif
 					ENDIF
 				ELSE
