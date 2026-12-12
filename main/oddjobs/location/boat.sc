@@ -4526,27 +4526,37 @@ boat_drawing_tv_screen://///////////////////////////////////////////////////////
 	SET_SPRITES_DRAW_BEFORE_FADE TRUE
 	DRAW_SPRITE 8 320.0 225.0 612.0 438.0 0 0 0 boat_alpha
 
-	//FADE_OUT
-	IF boat_fade_flag = 1 
-		IF boat_alpha < 255
-			boat_alpha = boat_alpha + 20//5 
-			IF boat_alpha > 255
-				boat_alpha = 255
-			ENDIF
-		ELSE
-			boat_fade_flag = 2
+	// The black over the demo fades in steps of 40 ms of game time, as one frame of PC's 25 fps: stepped once a frame
+	// (+20 to black, -5 back), the fades took 0.5 s and 2 s at 25 fps but 54 and 210 ms at 240 fps, close to cuts
+	boat_alpha_step_time +=@ 1.0
+	IF boat_alpha_step_time >= 1.9	// a frame of 25 fps (2.0) with its time step's jitter: each one makes a step
+		boat_alpha_step_time -= 2.0
+		IF boat_alpha_step_time > 2.0
+			boat_alpha_step_time = 2.0
 		ENDIF
-	ENDIF
 
-	//FADE_IN
-	IF boat_fade_flag = 3
-		IF boat_alpha > 0
-			boat_alpha = boat_alpha - 5 
-			IF boat_alpha < 0
-				boat_alpha = 0
+		//FADE_OUT
+		IF boat_fade_flag = 1 
+			IF boat_alpha < 255
+				boat_alpha = boat_alpha + 20//5 
+				IF boat_alpha > 255
+					boat_alpha = 255
+				ENDIF
+			ELSE
+				boat_fade_flag = 2
 			ENDIF
-		ELSE
-			boat_fade_flag = 0
+		ENDIF
+
+		//FADE_IN
+		IF boat_fade_flag = 3
+			IF boat_alpha > 0
+				boat_alpha = boat_alpha - 5 
+				IF boat_alpha < 0
+					boat_alpha = 0
+				ENDIF
+			ELSE
+				boat_fade_flag = 0
+			ENDIF
 		ENDIF
 	ENDIF
 				 
@@ -6421,6 +6431,8 @@ ENDIF
 flag_player_on_mission = 0
 MISSION_HAS_FINISHED
 RETURN
+
+LVAR_FLOAT boat_alpha_step_time	// the backdrop fade's 40 ms steps (boat_drawing_tv_screen); declared last so no other local moves
 
 }
 		
