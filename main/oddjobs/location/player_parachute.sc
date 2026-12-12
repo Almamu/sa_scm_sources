@@ -249,11 +249,14 @@ jump_loop:
 					// to get 30 deegrees roll either way (+- 30 deg) as a maximum roll - ie 256/4.267 = 60
 					para_f1 /= 4.267
 					para_f1 -= para_roll
-					para_f1 /= 20.0
-					para_roll += para_f1
+					// The roll eases to the stick and the heading turns by the roll by the frame's time step, as much as
+					// one frame of PC's 25 fps did in 40 ms (a twentieth of the gap and roll / 5 a frame there): done
+					// every frame, CJ turned 5.6 times as fast at 140 fps. The pitch and the momentum below go the same way
+					para_f1 /= 40.0
+					para_roll +=@ para_f1
 
-					para_f1 = para_roll / 5.0 //was 15.0
-					para_yaw -= para_f1
+					para_f1 = para_roll / 10.0 //was 15.0, then 5.0 a frame
+					para_yaw -=@ para_f1
 
 					IF para_yaw > 180.0
 						para_yaw -= 360.0
@@ -266,8 +269,8 @@ jump_loop:
 					para_f2 =# para_v2
 					para_f2 /= 4.267
 					para_f2 -= para_pitch
-					para_f2 /= 20.0
-					para_pitch += para_f2
+					para_f2 /= 40.0
+					para_pitch +=@ para_f2
 
 
 	  				GET_CHAR_VELOCITY scplayer para_Voldx para_Voldy para_Vz
@@ -320,12 +323,14 @@ jump_loop:
 				
 					// this bit acts as a kind of momentum
 					para_f1 = para_Voldx - para_Vx
-					para_f1 *= 0.01
-					para_Vx = para_Voldx - para_f1
+					para_f1 *= 0.005
+					para_Vx = para_Voldx
+					para_Vx -=@ para_f1
 
 					para_f1 = para_Voldy - para_Vy
-					para_f1 *= 0.01
-					para_Vy = para_Voldy - para_f1
+					para_f1 *= 0.005
+					para_Vy = para_Voldy
+					para_Vy -=@ para_f1
 
 					
 
@@ -513,11 +518,13 @@ jump_loop:
 					// to get 30 deegrees roll either way (+- 30 deg) as a maximum roll - ie 256/4.267 = 60
 					para_f1 /= 4.267
 					para_f1 -= para_roll
-					para_f1 /= 20.0
-					para_roll += para_f1
+					// by the time step, as in free fall above (a twentieth of the gap and roll / 15 a frame at 25 fps);
+					// the fall speed's eases below the same
+					para_f1 /= 40.0
+					para_roll +=@ para_f1
 
-					para_f1 = para_roll / 15.0
-					para_yaw -= para_f1
+					para_f1 = para_roll / 30.0
+					para_yaw -=@ para_f1
 
 					IF para_yaw > 180.0
 						para_yaw -= 360.0
@@ -553,8 +560,8 @@ jump_loop:
 
 						IF para_v3 > para_v4
 							para_f1 = para_float_Vz - para_Vz
-							para_f1 /= 20.0
-							para_Vz += para_f1
+							para_f1 /= 40.0
+							para_Vz +=@ para_f1
 							
 							IF para_v1 >= 0
 								IF NOT para_fall_anim = 2
@@ -574,8 +581,8 @@ jump_loop:
 						ELSE
 							IF para_v2 >= 0
 								para_f1 = para_flare_Vz - para_Vz
-								para_f1 /= 20.0
-								para_Vz += para_f1
+								para_f1 /= 40.0
+								para_Vz +=@ para_f1
 
 								IF NOT para_fall_anim = 4								
 									TASK_PLAY_ANIM_NON_INTERRUPTABLE scplayer PARA_decel PARACHUTE 1.0 1 0 0 1 -2		 
@@ -585,8 +592,8 @@ jump_loop:
 							ENDIF
 							IF para_v2 < 0
 								para_f1 = para_float_Vz - para_Vz
-								para_f1 /= 20.0
-								para_Vz += para_f1
+								para_f1 /= 40.0
+								para_Vz +=@ para_f1
 								IF NOT para_fall_anim = 5
 									TASK_PLAY_ANIM_NON_INTERRUPTABLE scplayer PARA_float PARACHUTE 1.0 1 0 0 1 -2		 
 									PLAY_OBJECT_ANIM parac para_float_o PARACHUTE 1.0 1 1
@@ -597,8 +604,8 @@ jump_loop:
 						ENDIF
 					ELSE
 						para_f1 = para_float_Vz - para_Vz
-						para_f1 /= 20.0
-						para_Vz += para_f1
+						para_f1 /= 40.0
+						para_Vz +=@ para_f1
 						IF NOT para_fall_anim = 5
 							IF NOT para_fall_anim = 1
 								TASK_PLAY_ANIM_NON_INTERRUPTABLE scplayer PARA_float PARACHUTE 1.0 1 0 0 1 -2
