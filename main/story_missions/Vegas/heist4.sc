@@ -1060,6 +1060,11 @@ ENDIF
 
 IF NOT IS_CAR_DEAD slowzoneCar
 	slowzoneSpeed = bike_truckSpeed - 4.0
+	// a truck slower than 4 m/s gave a speed under 0, which the game takes as a byte (-1 to -4: 255 to 252) and caps
+	// at the car's top speed, so the car behind the truck was sent at full speed where it should stop
+	IF slowzoneSpeed < 0.0
+		slowzoneSpeed = 0.0
+	ENDIF
 	SET_CAR_CRUISE_SPEED slowzoneCar slowzoneSpeed
    //	WRITE_DEBUG_WITH_INT clear sztest
    //	WRITE_DEBUG_WITH_FLOAT bts bike_truckSpeed
