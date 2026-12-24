@@ -22,7 +22,7 @@ VAR_FLOAT pl_planex pl_planey pl_planez pl_plane_heading
 VAR_FLOAT pl_skip_in_how_much
 
 VAR_INT pl_stop_player_skipping_flag
-VAR_INT pl_widescreen_on
+LVAR_INT pl_widescreen_on
 
 
 // *************************************Set Flags/variables*********************************
