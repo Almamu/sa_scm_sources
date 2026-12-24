@@ -41,6 +41,21 @@ sc --data-dir compiler/data -san_andreas_pc --compile-id 574 --uppercase-strings
 - `--compile-id 574` is the 1.0 files' compile id (`main.scm`'s header and `aaa.scm`); `--uppercase-strings` writes
   `SAVE_STRING_TO_DEBUG_FILE`'s strings in upper case as the 2004 compiler did.
 
+### Checks
+
+Every pull request and push to `master` runs `.github/workflows/verify.yml`, one check named `scm`:
+- **It compiles** `main.scm` and `script.img` with sa_modern's `tools/build-scm.py` and the compiler commit sa_modern's
+  `main` pins (its `scm/compiler` submodule). Any compiler error fails it, with the compiler's last lines in the log.
+- **Saves still load:** the base (the pull request's base branch) is compiled too, and `tools/check-saves.py` compares
+  the two. A change to the global variable area's size or layout, or to the main section's size, fails it, as saves
+  made before the change would load wrong after it. The usual cause is a `VAR_INT` in a streamed script, which is a
+  global: use `LVAR_INT`. Mission and streamed-script changes are fine. A change meant to break saves gets the
+  `breaks-saves` label, which turns the failure into a warning.
+
+To run the save check locally, compile both commits from an sa_modern checkout whose `scm/sources` is this repository
+(`python3 tools/build-scm.py --rev BASE --out OUT1`, the same with `--rev HEAD --out OUT2`), then
+`tools/check-saves.py OUT1 OUT2`.
+
 ## Matching the 1.0 files
 
 The base compiles to the game's `data/script/main.scm` (sha256 `601def3b…`) and `script.img` (`582b2ad4…`) byte for
