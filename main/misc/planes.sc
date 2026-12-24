@@ -13,6 +13,7 @@ VAR_INT pl_ticket_price pl_players_money
 VAR_INT pl_denied_flag pl_control_flag
 VAR_INT pl_game_timer_start pl_game_timer_end pl_game_timer_diff
 VAR_INT pl_which_recording
+VAR_INT pl_ci_test_global
 VAR_INT pl_has_player_skipped
 VAR_INT pl_undercarriage_flag pl_undercarriage_up_time pl_undercarriage_down_time
 VAR_INT pl_print_flag_11
