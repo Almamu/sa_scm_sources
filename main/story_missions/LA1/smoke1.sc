@@ -3157,6 +3157,11 @@ SWITCH_ROADS_BACK_TO_ORIGINAL 2295.9 -1291.5 10.0 2311.5 -1162.3 100.0
 SWITCH_ROADS_BACK_TO_ORIGINAL 2333.9 -1392.1 10.0 2220.2 -1377.1 100.0
 SWITCH_ROADS_BACK_TO_ORIGINAL 2334.6 -1493.6 10.0 2219.8 -1475.2 100.0
 SWITCH_ENTRY_EXIT LAHS1A TRUE
+// LAHS1A's outside doors, on the houses round Freddy's in East Los Santos, are burglary houses': shut whenever the
+// burglary mission isn't on. The switch above opens every entry exit of that name, so with those houses still streamed
+// in (the mission failed or passed near them) PC left their doors open to walk in at any time. The burglary houses'
+// state as the burglary mission's cleanup leaves it: their doors shut again, LAHS1A's inside (no burglary house's) open
+ENABLE_BURGLARY_HOUSES FALSE
 
 SWITCH_RANDOM_TRAINS ON
 REMOVE_CHAR_ELEGANTLY big_smoke 
