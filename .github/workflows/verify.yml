@@ -1,0 +1,104 @@
+# Checks every pull request and every push to master, in one job, `scm` (the check to require in branch protection):
+# - the scripts compile: main.scm and script.img, with the compiler Almamu/sa_modern builds its
+#   releases with, through its own tools/build-scm.py. The compiler is Almamu/sa_script_compiler at the commit
+#   sa_modern's main pins as its scm/compiler submodule, read at run time, so this always builds what a release would:
+#   bumping the compiler is a pull request on sa_modern that moves that submodule, and nothing here changes.
+# - existing saves still load (tools/check-saves.py): the change is compiled against its base too (a pull request's
+#   base branch, a push's previous master), and the two must have the same global variable area, size and layout,
+#   and the same main section size. A failure names the globals that moved; the usual cause is a `VAR_INT` in a
+#   streamed script, which declares a global (sa_scm_sources#28's first version), where an `LVAR_INT` was meant.
+#   Mission and streamed-script changes are fine. A change that breaks saves on purpose carries the `breaks-saves`
+#   label: the check then reports it as a warning and passes.
+#
+# What's checked out for a pull request is the pull request merged into its base, as that's what would land. It needs
+# no secrets and publishes nothing, so a pull request from a fork runs the same as one from a branch here.
+name: verify
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash  # named, so that it runs with -o pipefail: a step piped into tee still fails
+
+jobs:
+  scm:
+    name: scm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # sa_modern's main for tools/build-scm.py and its scm/compiler pin, then these sources where its scm/sources
+      # submodule goes, with their whole history (the base has to be there to compile it)
+      - uses: actions/checkout@v4
+        with:
+          repository: Almamu/sa_modern
+          ref: main
+          path: sa_modern
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: sa_modern/scm/sources
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The compiler
+        working-directory: sa_modern
+        run: |
+          git submodule update --init scm/compiler
+          echo "sa_modern $(git rev-parse --short HEAD) pins sa_script_compiler $(git -C scm/compiler rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What to compare with
+        id: base
+        working-directory: sa_modern/scm/sources
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # a pull request's merge commit has its base branch as first parent; a push compares with the master it
+          # replaced (HEAD^1 if that isn't in the history: a first push, or one that rewrote master)
+          base=$(git rev-parse HEAD^1)
+          if [ "${{ github.event_name }}" = push ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            base=$BEFORE
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "compiling $(git rev-parse --short HEAD), against $(git rev-parse --short "$base")" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The scripts compile
+        working-directory: sa_modern
+        env:
+          BASE: ${{ steps.base.outputs.base }}
+        run: |
+          # build-scm.py hides the compiler's output; on a failure it's run again to show why
+          compile() {
+            if ! python3 tools/build-scm.py --rev "$1" --out "$2"; then
+              (cd "$2/src" && "$OLDPWD/scm/compiler/build/linux-patched/sc" --data-dir compiler/data -san_andreas_pc \
+                --compile-id 574 --uppercase-strings -f main.sc | tail -n 40) || true
+              echo "::error::$3 doesn't compile: the compiler's last lines are above"
+              return 1
+            fi
+          }
+          compile HEAD "$RUNNER_TEMP/head" "this change"
+          ls -l "$RUNNER_TEMP/head/main.scm" "$RUNNER_TEMP/head/script.img"
+          sha256sum "$RUNNER_TEMP/head/main.scm" "$RUNNER_TEMP/head/script.img" | tee -a "$GITHUB_STEP_SUMMARY"
+          compile "$BASE" "$RUNNER_TEMP/base" "the base ($BASE)"
+      - name: Existing saves still load
+        env:
+          BREAKS_SAVES: ${{ contains(github.event.pull_request.labels.*.name, 'breaks-saves') }}
+        run: |
+          if python3 sa_modern/scm/sources/tools/check-saves.py "$RUNNER_TEMP/base" "$RUNNER_TEMP/head" | tee "$RUNNER_TEMP/saves.log"; then
+            exit 0
+          fi
+          { echo '```'; cat "$RUNNER_TEMP/saves.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BREAKS_SAVES" = true ]; then
+            echo "::warning::this change breaks existing saves (labelled breaks-saves, so it passes)"
+            exit 0
+          fi
+          echo "::error::this change breaks existing saves: the global variables or the main section's size changed (a VAR_INT in a streamed script is a global: LVAR_INT?). If it's meant to, label the pull request breaks-saves"
+          exit 1
