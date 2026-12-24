@@ -1580,7 +1580,15 @@ SR_mission:
 
 					SET_PLAYER_CYCLE_WEAPON_BUTTON Player1 TRUE
 
-					REMOVE_WEAPON_FROM_CHAR scplayer WEAPONTYPE_PISTOL
+					// vanilla removes the challenge's weapon, but that doubles
+					//  ammo in that slot if you have a different weapon
+					//  than the one used in the challenge
+					//  and haven't gotten to that stage yet
+					//REMOVE_WEAPON_FROM_CHAR scplayer WEAPONTYPE_PISTOL
+					GET_CHAR_WEAPON_IN_SLOT scplayer 3 sr_int1 sr_int2 sr_int2
+					IF sr_int1 > 0
+						REMOVE_WEAPON_FROM_CHAR scplayer sr_int1
+					ENDIF
 
 					IF ammo[0] > 0
  
@@ -1592,7 +1600,10 @@ SR_mission:
 						GIVE_WEAPON_TO_CHAR scplayer weapontype[0] ammo[0]
 					ENDIF
 
-					REMOVE_WEAPON_FROM_CHAR scplayer WEAPONTYPE_MICRO_UZI
+					GET_CHAR_WEAPON_IN_SLOT scplayer 4 sr_int1 sr_int2 sr_int2
+					IF sr_int1 > 0
+						REMOVE_WEAPON_FROM_CHAR scplayer sr_int1
+					ENDIF
 
 					IF ammo[1] > 0
 						WHILE NOT HAS_MODEL_LOADED ModelForweapontype[1]
@@ -1603,7 +1614,10 @@ SR_mission:
 						GIVE_WEAPON_TO_CHAR scplayer weapontype[1] ammo[1]
 					ENDIF
 
-					REMOVE_WEAPON_FROM_CHAR scplayer WEAPONTYPE_SHOTGUN
+					GET_CHAR_WEAPON_IN_SLOT scplayer 5 sr_int1 sr_int2 sr_int2
+					IF sr_int1 > 0
+						REMOVE_WEAPON_FROM_CHAR scplayer sr_int1
+					ENDIF
 
 					IF ammo[2] > 0
 					   	WHILE NOT HAS_MODEL_LOADED ModelForweapontype[2]
@@ -1614,7 +1628,10 @@ SR_mission:
 						GIVE_WEAPON_TO_CHAR scplayer weapontype[2] ammo[2]
 					ENDIF
 
-					REMOVE_WEAPON_FROM_CHAR scplayer WEAPONTYPE_AK47
+					GET_CHAR_WEAPON_IN_SLOT scplayer 6 sr_int1 sr_int2 sr_int2
+					IF sr_int1 > 0
+						REMOVE_WEAPON_FROM_CHAR scplayer sr_int1
+					ENDIF
 					
 					IF ammo[3] > 0
 						
