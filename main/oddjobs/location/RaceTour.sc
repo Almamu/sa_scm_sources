@@ -865,7 +865,7 @@ case LOAD_MODELS
 				LOAD_SPECIAL_CHARACTER 1 wuzimu
 			endif
 			if race_selection = BADLAND_RACE2
-				LOAD_SPECIAL_CHARACTER 1 wuzimu//claude
+				LOAD_SPECIAL_CHARACTER 1 claude
 				LOAD_SPECIAL_CHARACTER 2 cat
 			endif
 		else
@@ -903,7 +903,7 @@ case LOAD_MODELS
 						all_models_loaded = false
 					endif
 					if race_selection = BADLAND_RACE2
-						load_special_character 1 wuzimu//claude
+						load_special_character 1 claude
 						all_models_loaded = false
 					endif
 				endif
@@ -3163,21 +3163,27 @@ checkpoints_z[32] = 23.1563
 total_checkpoints = 33
 
 total_racers = 4
-racer_model[0] = WMYST
+racer_model[0] = special01
 racer_model[1] = WMYBMX
-racer_model[2] = special01
+racer_model[2] = WMYST
 racer_model[3] = MALE01
 racers_car_model[0] = ZR350
 racers_car_model[1] = SULTAN
 racers_car_model[2] = ELEGY
 racers_car_model[3] = ZR350
 
-racers_car_colour1[0] = 4 
+racers_car_colour1[0] = 25 
 racers_car_colour2[0] = 80 
 racers_car_colour1[1] = 3 
 racers_car_colour2[1] = 80  
 racers_car_colour1[2] = 5 
 racers_car_colour2[2] = 80 
+// vanilla doesn't set a color at all so it comes out black.
+// the cs model's material is (120,120,120). the closest carcol to that is 33 (118,123,124)
+// note: it still won't look completely correct because cars have different lighting rules than objects
+// but it's a lot closer to correct than black ever was.
+racers_car_colour1[3] = 33 
+racers_car_colour2[3] = 80 
 break
 
 case 9//19// dirt track 1 - country side ////////////////////////////////////////////////////////
