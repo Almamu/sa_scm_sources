@@ -22,6 +22,7 @@ VAR_FLOAT pl_planex pl_planey pl_planez pl_plane_heading
 VAR_FLOAT pl_skip_in_how_much
 
 VAR_INT pl_stop_player_skipping_flag
+LVAR_INT pl_widescreen_on
 
 
 // *************************************Set Flags/variables*********************************
@@ -59,6 +60,7 @@ pl_plane_heading = 0.0
 pl_print_flag_11 = 0
 
 pl_stop_player_skipping_flag = 0
+pl_widescreen_on = 0
 // **************************************** START OF SETUP ********************************
 IF NOT IS_PLAYER_PLAYING player1 
 	GOTO mission_cleanup_planes
@@ -270,6 +272,7 @@ WARP_CHAR_INTO_CAR scplayer pl_plane
 LOAD_SCENE pl_planex pl_planey pl_planez 
 
 SWITCH_WIDESCREEN ON  
+pl_widescreen_on = 1
 RESTORE_CAMERA_JUMPCUT
 SET_CAMERA_BEHIND_PLAYER
 
@@ -575,7 +578,50 @@ pl_plane_flying_loop:
 		ENDIF  	
 	ENDIF
 
+	// the plane destroyed in flight: everything above waits for a plane that isn't dead, so PC went round this loop
+	// for ever with the widescreen, the cinema camera, the player's controls off and the HUD hidden
+	IF IS_CAR_DEAD pl_plane
+		GOTO pl_plane_destroyed
+	ENDIF
+
 GOTO pl_plane_flying_loop 
+
+// the plane destroyed in flight: the trip is called off. The explosion kills the player inside (wasted), and the
+// cleanup handles that; a player who lives through it is put back by the ticket machine, as at the end of a flight
+pl_plane_destroyed:
+SET_CINEMA_CAMERA FALSE
+CLEAR_THIS_PRINT PLA_11
+CLEAR_THIS_PRINT PLA_12
+WAIT 2000
+IF NOT IS_PLAYER_PLAYING player1 
+	GOTO mission_cleanup_planes
+ENDIF
+DO_FADE 500 FADE_OUT
+WHILE GET_FADING_STATUS
+    WAIT 0
+	IF NOT IS_PLAYER_PLAYING player1 
+		GOTO mission_cleanup_planes
+	ENDIF
+ENDWHILE 
+GOSUB pl_which_city_coords 
+REQUEST_COLLISION pl_playerx pl_playery
+CLEAR_AREA pl_playerx pl_playery pl_playerz 100.0 TRUE 
+CLEAR_CHAR_TASKS_IMMEDIATELY scplayer
+SET_CHAR_COORDINATES scplayer pl_playerx pl_playery pl_playerz 
+SET_CHAR_HEADING scplayer pl_player_heading 
+LOAD_SCENE pl_playerx pl_playery pl_playerz 
+RESTORE_CAMERA_JUMPCUT
+SET_CAMERA_BEHIND_PLAYER
+SWITCH_WIDESCREEN OFF  
+pl_widescreen_on = 0
+DO_FADE 500 FADE_IN
+WHILE GET_FADING_STATUS
+    WAIT 0
+	IF NOT IS_PLAYER_PLAYING player1 
+		GOTO mission_cleanup_planes
+	ENDIF
+ENDWHILE 
+GOTO mission_cleanup_planes
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -591,6 +637,11 @@ IF IS_STRING_EMPTY $shop_name
 ENDIF
 IF IS_PLAYER_PLAYING player1
 	SET_PLAYER_CONTROL player1 ON 
+ENDIF
+// the player wasted (or busted) in flight: the flight's widescreen was left on, and the game's respawn doesn't switch
+// it off, so the player came back at the hospital with the cinema bars and no HUD for good
+IF pl_widescreen_on = 1
+	SWITCH_WIDESCREEN OFF
 ENDIF
 SET_CINEMA_CAMERA FALSE
 //SWITCH_AMBIENT_PLANES TRUE
