@@ -310,8 +310,9 @@ DELETE_ALL_TRAINS
 
 ENABLE_AMBIENT_CRIME FALSE
 
-//switching burglary door off
-SWITCH_ENTRY_EXIT LAHS1A FALSE
+// PC switched LAHS1A off here ("switching burglary door off") and on again in the cleanup. Its outside doors are
+// burglary houses', already shut unless the burglary mission runs, so the switch only shut its inside, which made a
+// door streamed in during the mission link to nothing once sa_modern links to enabled pairs only (sa_modern#5900)
 
 DO_FADE 500 FADE_IN
 tw7_skip_cutscene_flag = 1
@@ -3156,12 +3157,6 @@ SWITCH_ROADS_BACK_TO_ORIGINAL 2363.5 -1291.7 10.0 2379.5 -1181.2 100.0
 SWITCH_ROADS_BACK_TO_ORIGINAL 2295.9 -1291.5 10.0 2311.5 -1162.3 100.0
 SWITCH_ROADS_BACK_TO_ORIGINAL 2333.9 -1392.1 10.0 2220.2 -1377.1 100.0
 SWITCH_ROADS_BACK_TO_ORIGINAL 2334.6 -1493.6 10.0 2219.8 -1475.2 100.0
-SWITCH_ENTRY_EXIT LAHS1A TRUE
-// LAHS1A's outside doors, on the houses round Freddy's in East Los Santos, are burglary houses': shut whenever the
-// burglary mission isn't on. The switch above opens every entry exit of that name, so with those houses still streamed
-// in (the mission failed or passed near them) PC left their doors open to walk in at any time. The burglary houses'
-// state as the burglary mission's cleanup leaves it: their doors shut again, LAHS1A's inside (no burglary house's) open
-ENABLE_BURGLARY_HOUSES FALSE
 
 SWITCH_RANDOM_TRAINS ON
 REMOVE_CHAR_ELEGANTLY big_smoke 
