@@ -47,8 +47,11 @@ Every pull request and push to `master` runs `.github/workflows/verify.yml`, one
 - **It compiles** `main.scm` and `script.img` with sa_modern's `tools/build-scm.py` and the compiler commit sa_modern's
   `main` pins (its `scm/compiler` submodule). Any compiler error fails it, with the compiler's last lines in the log.
 - **Saves still load:** the base (the pull request's base branch) is compiled too, and `tools/check-saves.py` compares
-  the two. A change to the global variable area's size or layout, or to the main section's size, fails it, as saves
-  made before the change would load wrong after it. The usual cause is a `VAR_INT` in a streamed script, which is a
+  the two. A change to the global variable area's size or layout, or to the main section's code, fails it, as saves
+  made before the change would load wrong after it. The main section may only grow at its very end (the last
+  subscript's code, mobile.sc's) and by missions appended after the base's, whose 4 bytes each in the header's mission
+  table move the whole code: sa_modern's engine saves the main section's script addresses as 1.0's main.scm has them
+  and shifts them by the loaded file's code start (sa_modern#5954; the script's docstring has the rules). The usual cause is a `VAR_INT` in a streamed script, which is a
   global: use `LVAR_INT`. Mission and streamed-script changes are fine. A change meant to break saves gets the
   `breaks-saves` label, which turns the failure into a warning.
 
