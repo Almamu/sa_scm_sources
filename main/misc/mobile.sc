@@ -4625,3 +4625,269 @@ RETURN
 		mobile_audio_labels[11] = SOUND_MSWE06N	//I’ll scope it out.
 		mobile_audio_labels[12] = SOUND_MSWE06M	//Later, man.
 		*/
+
+// ***********************************************************************************************************
+// **********************************************2player minigames********************************************
+// The PS2's Tplay_mission_loop (main.sc; PC had it in a comment and never started it), at the very end of the main
+// section, so that no saved script's offset moves, with the 16 missions it launches after PC's 135. It isn't a
+// thread of its own, which would need a START_NEW_SCRIPT in main.sc's start (moving every offset after it) and would
+// be in saves that the 1.0 main.scm then can't load: gym_loop goes through it on its way back to gym_loop_inner,
+// every 70 ms, where the PS2's TPLAYER waited 75. So old saves get it too. Its globals are main.sc's, which PC
+// kept declared (Tplayer_pickup, recreate_tplay_pickup, recreate_gfriend_pickup). The pickups' models are given by
+// their ids, 1313 killfrenzy2plyr and 1314 twoplayer (dynamic.ide), not their names: a name main.scm's model table
+// doesn't have yet would go into it in the middle, and every model after it, which the code names by its place in
+// the table, would move.
+
+Tplay_mission_loop:
+
+{
+
+	IF IS_PLAYER_PLAYING player1
+		IF flag_player_on_mission = 0
+
+			IF recreate_tplay_pickup = 0
+				GOSUB remove_2player_pickups
+				CREATE_PICKUP 1313 PICKUP_2P 1481.9551 -1656.1458 13.5469 Tplayer_pickup[0] //2player Ram
+				CREATE_PICKUP 1313 PICKUP_2P 1196.4912 249.3210 19.0618 Tplayer_pickup[1] //2player bike
+				CREATE_PICKUP 1313 PICKUP_2P -2102.8484 653.8868 51.8671 Tplayer_pickup[2] //2player cars
+				CREATE_PICKUP 1313 PICKUP_2P -252.9156 2583.7788 63.0703 Tplayer_pickup[3] //2player heli
+				CREATE_PICKUP 1313 PICKUP_2P 2510.6331 1207.9175 10.3281 Tplayer_pickup[4] //2player peds
+				CREATE_PICKUP 1314 PICKUP_2P 2069.3376 -1556.9296 12.9243 Tplayer_pickup[5] //Run-around LS
+				CREATE_PICKUP 1314 PICKUP_2P 2138.1689 1483.5952 10.3203 Tplayer_pickup[6] //Run-around LV
+				CREATE_PICKUP 1314 PICKUP_2P -2197.6665 292.0621 34.6230 Tplayer_pickup[7] //Run-around SF
+				CREATE_PICKUP 1314 PICKUP_2P -1520.8643 2608.2073 55.3437 Tplayer_pickup[8] //Run-around DE
+				CREATE_PICKUP 1314 PICKUP_2P 711.0688 -569.3774 15.8359 Tplayer_pickup[9] //Run-around CO
+				recreate_tplay_pickup = 1
+			ENDIF
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[0] //2player Ram
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY1 ) 1000 2 
+	            LOAD_AND_LAUNCH_MISSION ram_2p.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[1] //2player bike
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY2 ) 1000 2 
+	            LOAD_AND_LAUNCH_MISSION bike_2p.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[2] //2player cars
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY3 ) 1000 2 
+	            LOAD_AND_LAUNCH_MISSION cars_2p.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+				
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[3] //2player heli
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY4 ) 1000 2 
+				LOAD_AND_LAUNCH_MISSION heli_2p.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[4] //2player peds
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY5 ) 1000 2 
+				LOAD_AND_LAUNCH_MISSION peds_2p.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[5] //Run-around LS
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY6 ) 1000 2 
+				LOAD_AND_LAUNCH_MISSION run_LS.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[6] //Run-around LV
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY7 ) 1000 2 
+				LOAD_AND_LAUNCH_MISSION run_LV.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[7] //Run-around SF
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY8 ) 1000 2 
+				LOAD_AND_LAUNCH_MISSION run_SF.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[8] //Run-around DE
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY9 ) 1000 2 
+				LOAD_AND_LAUNCH_MISSION run_DE.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[9] //Run-around CO
+	            flag_player_on_mission = 1
+	            GOSUB mini_fade
+	            PRINT_BIG ( TPLAY10 ) 1000 2 
+				LOAD_AND_LAUNCH_MISSION run_CO.sc //PAUL D
+				recreate_tplay_pickup = 0
+			ENDIF
+
+			IF IS_BIT_SET iGFAvailableFor2Player MILLIE
+				IF recreate_gfriend_pickup[0] = 0
+					CREATE_PICKUP 1314 PICKUP_2P 2024.5217 2731.1960 10.3281 Tplayer_pickup[10] 
+					recreate_gfriend_pickup[0] = 1
+				ENDIF
+				IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[10] 
+					flag_player_on_mission = 1
+		            GOSUB mini_fade
+		            //PRINT_BIG ( TPLAY10 ) 1000 2 
+					LOAD_AND_LAUNCH_MISSION r_mily.sc //PAUL D
+					recreate_tplay_pickup = 0
+				ENDIF
+			ELSE
+				IF recreate_gfriend_pickup[0] = 1
+					REMOVE_PICKUP Tplayer_pickup[10]
+					recreate_gfriend_pickup[0] = 0
+				ENDIF
+			ENDIF
+
+			IF IS_BIT_SET iGFAvailableFor2Player SUZIE
+				IF recreate_gfriend_pickup[1] = 0
+					CREATE_PICKUP 1314 PICKUP_2P -2576.7827 1151.9084 55.2333 Tplayer_pickup[11] 
+					recreate_gfriend_pickup[1] = 1
+				ENDIF
+				IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[11]
+					flag_player_on_mission = 1
+		            GOSUB mini_fade
+		            //PRINT_BIG ( TPLAY10 ) 1000 2 
+					LOAD_AND_LAUNCH_MISSION r_suzi.sc //PAUL D
+					recreate_tplay_pickup = 0
+				ENDIF
+			ELSE
+				IF recreate_gfriend_pickup[1] = 1
+					REMOVE_PICKUP Tplayer_pickup[11]
+					recreate_gfriend_pickup[1] = 0
+				ENDIF
+			ENDIF
+
+			IF IS_BIT_SET iGFAvailableFor2Player BARBARA
+				IF recreate_gfriend_pickup[2] = 0	
+					CREATE_PICKUP 1314 PICKUP_2P -1390.1707 2637.5149 55.5000 Tplayer_pickup[12]
+					recreate_gfriend_pickup[2] = 1
+				ENDIF 
+				IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[12]
+					flag_player_on_mission = 1
+		            GOSUB mini_fade
+		            //PRINT_BIG ( TPLAY10 ) 1000 2 
+					LOAD_AND_LAUNCH_MISSION r_barb.sc //PAUL D
+					recreate_tplay_pickup = 0
+				ENDIF
+			ELSE
+				IF recreate_gfriend_pickup[2] = 1
+					REMOVE_PICKUP Tplayer_pickup[12]
+					recreate_gfriend_pickup[2] = 0
+				ENDIF
+			ENDIF
+
+			IF IS_BIT_SET iGFAvailableFor2Player KYLIE
+				IF recreate_gfriend_pickup[3] = 0	
+					CREATE_PICKUP 1314 PICKUP_2P -381.8657 -1426.2695 25.5000 Tplayer_pickup[13]
+					recreate_gfriend_pickup[3] = 1
+				ENDIF 
+				IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[13]
+					flag_player_on_mission = 1
+		            GOSUB mini_fade
+		            //PRINT_BIG ( TPLAY10 ) 1000 2 
+					LOAD_AND_LAUNCH_MISSION r_kylie.sc //PAUL D
+					recreate_tplay_pickup = 0
+				ENDIF
+			ELSE
+				IF recreate_gfriend_pickup[3] = 1
+					REMOVE_PICKUP Tplayer_pickup[13]
+					recreate_gfriend_pickup[3] = 0
+				ENDIF
+			ENDIF
+
+
+			IF IS_BIT_SET iGFAvailableFor2Player COOCHIE
+				IF recreate_gfriend_pickup[4] = 0
+					CREATE_PICKUP 1314 PICKUP_2P 2402.4358 -1715.4941 14.0000 Tplayer_pickup[14] 
+					recreate_gfriend_pickup[4] = 1
+				ENDIF
+				IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[14]
+					flag_player_on_mission = 1
+		            GOSUB mini_fade
+		            //PRINT_BIG ( TPLAY10 ) 1000 2 
+					LOAD_AND_LAUNCH_MISSION r_coch.sc //PAUL D
+					recreate_tplay_pickup = 0
+				ENDIF
+			ELSE
+				IF recreate_gfriend_pickup[4] = 1
+					REMOVE_PICKUP Tplayer_pickup[14]
+					recreate_gfriend_pickup[4] = 0
+				ENDIF
+			ENDIF
+
+			IF IS_BIT_SET iGFAvailableFor2Player MICHELLE
+				IF recreate_gfriend_pickup[5] = 0
+					CREATE_PICKUP 1314 PICKUP_2P -1803.6143 1199.3320 25.0000 Tplayer_pickup[15]
+					recreate_gfriend_pickup[5] = 1
+				ENDIF
+				IF HAS_PICKUP_BEEN_COLLECTED Tplayer_pickup[15]
+					flag_player_on_mission = 1
+		            GOSUB mini_fade
+		            //PRINT_BIG ( TPLAY10 ) 1000 2 
+					LOAD_AND_LAUNCH_MISSION r_mich.sc //PAUL D
+					recreate_tplay_pickup = 0
+				ENDIF
+			ELSE
+				IF recreate_gfriend_pickup[5] = 1
+					REMOVE_PICKUP Tplayer_pickup[15]
+					recreate_gfriend_pickup[5] = 0
+				ENDIF
+			ENDIF
+
+		ELSE
+			IF recreate_tplay_pickup = 1
+				GOSUB remove_2player_pickups
+				recreate_tplay_pickup = 0
+			ENDIF
+		ENDIF
+	ELSE
+		IF recreate_tplay_pickup = 1
+			GOSUB remove_2player_pickups
+			recreate_tplay_pickup = 0
+		ENDIF
+	ENDIF
+	
+GOTO gym_loop_inner
+
+}
+
+remove_2player_pickups:
+
+	REMOVE_PICKUP Tplayer_pickup[0]
+	REMOVE_PICKUP Tplayer_pickup[1]
+	REMOVE_PICKUP Tplayer_pickup[2]
+	REMOVE_PICKUP Tplayer_pickup[3]
+	REMOVE_PICKUP Tplayer_pickup[4]
+	REMOVE_PICKUP Tplayer_pickup[5]
+	REMOVE_PICKUP Tplayer_pickup[6]
+	REMOVE_PICKUP Tplayer_pickup[7]
+	REMOVE_PICKUP Tplayer_pickup[8]
+	REMOVE_PICKUP Tplayer_pickup[9]
+	REMOVE_PICKUP Tplayer_pickup[10]
+	REMOVE_PICKUP Tplayer_pickup[11]
+	REMOVE_PICKUP Tplayer_pickup[12]
+	REMOVE_PICKUP Tplayer_pickup[13]
+	REMOVE_PICKUP Tplayer_pickup[14]
+	REMOVE_PICKUP Tplayer_pickup[15]
+
+RETURN
