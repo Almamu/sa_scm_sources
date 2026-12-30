@@ -6407,7 +6407,8 @@ game_help_loop_inner:
 
 	ENDIF
 
-GOTO game_help_loop_inner
+GOTO first_visit_help // the hospitals' and the police station's help, as the player plays on (end of mobile.sc,
+                      // sa_modern#6050), which goes back to game_help_loop_inner
 
 }
 

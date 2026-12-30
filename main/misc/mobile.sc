@@ -4891,3 +4891,137 @@ remove_2player_pickups:
 	REMOVE_PICKUP Tplayer_pickup[15]
 
 RETURN
+
+// ***********************************************************************************************************
+// *****************************************first visit help**************************************************
+// sa_modern#6050: the help that the info pickups at the hospitals (wasted_help1, wasted_help2) and the police station
+// (busted_help1) give when the player first respawns there. game_help_loop showed it as a cutscene: control off,
+// widescreen and a fixed camera for 24 seconds (HOSP_1-3) and 32 (BUST_1-4), each text PRINT_HELP_FOREVER and a
+// WAIT 8000. Here the player keeps control and the camera, and the same texts are help boxes, one after another, each
+// for as long as the game shows a help box (its lines and 3 seconds), the next once no other help box is up; none
+// while the player is on a mission.
+// It's at the very end of the main section, so that no saved script's offset moves (see Tplay_mission_loop above),
+// and no thread of its own: game_help_loop goes through it on its way back to game_help_loop_inner, every 70 ms,
+// and it never waits, so the HELP thread is only ever saved in its 1.0 code. Its globals are main.sc's own:
+// wasted_help and busted_help, 0 (not seen) and 1 (seen) as in 1.0, are 2 once this code has taken over from
+// game_help_loop's (which only runs at 0), then 10 * the text's number + 0 (to print), 1 (printed, not yet seen
+// on screen) or 2 (on screen). A save with 2 or more in them shows no help in the 1.0 scripts; with 0, here it does.
+
+{
+
+LVAR_TEXT_LABEL first_help_label
+LVAR_INT first_help_step first_help_last first_help_index first_help_phase
+
+first_visit_help:
+
+	IF IS_PLAYER_PLAYING player1
+	AND game_starts_from_scratch = 1
+
+		IF wasted_help = 0
+			wasted_help = 2
+		ENDIF
+		IF busted_help = 0
+			busted_help = 2
+		ENDIF
+
+		IF wasted_help = 2
+			IF HAS_PICKUP_BEEN_COLLECTED wasted_help1
+			OR HAS_PICKUP_BEEN_COLLECTED wasted_help2
+				REMOVE_PICKUP wasted_help1
+				REMOVE_PICKUP wasted_help2
+				wasted_help = 10
+			ENDIF
+		ENDIF
+		IF busted_help = 2
+			IF HAS_PICKUP_BEEN_COLLECTED busted_help1
+				REMOVE_PICKUP busted_help1
+				busted_help = 10
+			ENDIF
+		ENDIF
+
+		// one at a time, the hospital's first
+		IF wasted_help > 9
+			first_help_step = wasted_help
+			first_help_last = 3
+			GOSUB first_visit_help_index
+			$first_help_label = HOSP_1	// If your health reaches zero, you will pass out and you will be treated at the local medical center.
+			IF first_help_index = 2
+				$first_help_label = HOSP_2	// To replenish your health you can eat food, use health pick-ups or save at a safehouse.
+			ENDIF
+			IF first_help_index = 3
+				$first_help_label = HOSP_3	// Before you are discharged, hospital staff will confiscate your weapons and bill you for the healthcare you received.
+			ENDIF
+			GOSUB first_visit_help_next
+			wasted_help = first_help_step
+		ELSE
+			IF busted_help > 9
+				first_help_step = busted_help
+				first_help_last = 4
+				GOSUB first_visit_help_index
+				$first_help_label = BUST_1	// When you have a wanted level, the local police force will try to arrest ('bust') you.
+				IF first_help_index = 2
+					$first_help_label = BUST_2	// As your wanted level gets higher, different enforcement agencies will become involved...
+				ENDIF
+				IF first_help_index = 3
+					$first_help_label = BUST_3	// If you are 'busted' by law enforcement you will be processed at a local police precinct.
+				ENDIF
+				IF first_help_index = 4
+					$first_help_label = BUST_4	// The officers will strip you of your weapons and take some of your cash as a bribe.
+				ENDIF
+				GOSUB first_visit_help_next
+				busted_help = first_help_step
+			ENDIF
+		ENDIF
+
+	ENDIF
+
+GOTO game_help_loop_inner
+
+// first_help_step's text number and phase
+first_visit_help_index:
+
+	first_help_index = first_help_step
+	first_help_index /= 10
+	first_help_phase = first_help_index
+	first_help_phase *= 10
+	first_help_phase -= first_help_step
+	first_help_phase *= -1
+
+RETURN
+
+// first_help_step's next step, first_help_label its text, first_help_last the number of texts
+first_visit_help_next:
+
+	IF first_help_phase = 0
+		IF flag_player_on_mission = 0
+		AND NOT IS_HELP_MESSAGE_BEING_DISPLAYED
+		AND TIMERA > 500
+			PRINT_HELP $first_help_label
+			TIMERA = 0
+			first_help_step += 1
+		ENDIF
+	ELSE
+		IF IS_THIS_HELP_MESSAGE_BEING_DISPLAYED $first_help_label
+			TIMERA = 0
+			IF first_help_phase = 1
+				first_help_step += 1
+			ENDIF
+		ELSE
+			IF TIMERA > 1000
+				IF first_help_phase = 1
+					// never shown (the help box wasn't drawn): print it again
+					first_help_step -= 1
+				ELSE
+					IF first_help_index < first_help_last
+						first_help_step += 8
+					ELSE
+						first_help_step = 1
+					ENDIF
+				ENDIF
+			ENDIF
+		ENDIF
+	ENDIF
+
+RETURN
+
+}
